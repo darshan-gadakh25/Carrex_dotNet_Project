@@ -11,4 +11,17 @@ public class ApplicationDbContext : DbContext
     }
 
     public DbSet<Users> Users { get; set; }
+    public DbSet<StudentProfile> StudentProfiles { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Configure StudentProfile relationship with Users
+        modelBuilder.Entity<StudentProfile>()
+            .HasOne(sp => sp.User)
+            .WithMany()
+            .HasForeignKey(sp => sp.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
 }

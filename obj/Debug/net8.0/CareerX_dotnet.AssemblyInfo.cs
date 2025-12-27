@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CareerX_dotnet")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8dbc697243203dc26e8e9c890f9bc05750c881c2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+125c530f30b246e4f654682b3df4fde094f00c2b")]
 [assembly: System.Reflection.AssemblyProductAttribute("CareerX_dotnet")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CareerX_dotnet")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

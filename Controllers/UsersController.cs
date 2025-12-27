@@ -1,13 +1,14 @@
-﻿using System;
+﻿using CareerX_dotnet.ApiRequest;
+using CareerX_dotnet.Data;
+using CareerX_dotnet.Model;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using CareerX_dotnet.Data;
-using CareerX_dotnet.Model;
-using CareerX_dotnet.ApiRequest;
 
 namespace CareerX_dotnet.Controllers
 {
@@ -79,6 +80,7 @@ namespace CareerX_dotnet.Controllers
         [HttpPost]
         public async Task<ActionResult<Users>> PostUsers( UserRequest users)
         {
+            var passwordHasher = new PasswordHasher<Users>();
 
             var user = new Users
             {
@@ -89,6 +91,8 @@ namespace CareerX_dotnet.Controllers
                 Role = users.Role,
                 Location = users.Location
             };
+            user.Password = passwordHasher.HashPassword(user, users.Password);
+
             _context.Users.Add(user);
             Console.WriteLine("User::::" + user.UserId);
             await _context.SaveChangesAsync();

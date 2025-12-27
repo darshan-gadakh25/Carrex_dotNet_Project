@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "G1n6LR5ZI50=",
+  "dgSpecHash": "2t+mEid0j+A=",
   "success": true,
   "projectFilePath": "/Users/ronakkolhe/Documents/Carrex_dotNet_Project/CareerX_dotnet.csproj",
   "expectedPackageFiles": [
@@ -60,6 +60,7 @@
     "/Users/ronakkolhe/.nuget/packages/humanizer.core.zh-cn/2.14.1/humanizer.core.zh-cn.2.14.1.nupkg.sha512",
     "/Users/ronakkolhe/.nuget/packages/humanizer.core.zh-hans/2.14.1/humanizer.core.zh-hans.2.14.1.nupkg.sha512",
     "/Users/ronakkolhe/.nuget/packages/humanizer.core.zh-hant/2.14.1/humanizer.core.zh-hant.2.14.1.nupkg.sha512",
+    "/Users/ronakkolhe/.nuget/packages/microsoft.aspnetcore.authentication.jwtbearer/8.0.22/microsoft.aspnetcore.authentication.jwtbearer.8.0.22.nupkg.sha512",
     "/Users/ronakkolhe/.nuget/packages/microsoft.aspnetcore.razor.language/6.0.24/microsoft.aspnetcore.razor.language.6.0.24.nupkg.sha512",
     "/Users/ronakkolhe/.nuget/packages/microsoft.bcl.asyncinterfaces/8.0.0/microsoft.bcl.asyncinterfaces.8.0.0.nupkg.sha512",
     "/Users/ronakkolhe/.nuget/packages/microsoft.bcl.cryptography/8.0.0/microsoft.bcl.cryptography.8.0.0.nupkg.sha512",
@@ -219,12 +220,5 @@
     "/Users/ronakkolhe/.nuget/packages/system.threading.threadpool/4.3.0/system.threading.threadpool.4.3.0.nupkg.sha512",
     "/Users/ronakkolhe/.nuget/packages/system.threading.timer/4.3.0/system.threading.timer.4.3.0.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "Undefined",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Problem reading the cache file /Users/ronakkolhe/Documents/Carrex_dotNet_Project/obj/project.nuget.cache : Invalid property identifier character: <. Path 'version', line 3, position 0."
-    }
-  ]
+  "logs": []
 }
