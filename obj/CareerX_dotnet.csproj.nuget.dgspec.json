@@ -1,31 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\DELL\\source\\repos\\CareerX_dotnet\\CareerX_dotnet.csproj": {}
+    "/Users/ronakkolhe/Documents/Carrex_dotNet_Project/CareerX_dotnet.csproj": {}
   },
   "projects": {
-    "C:\\Users\\DELL\\source\\repos\\CareerX_dotnet\\CareerX_dotnet.csproj": {
+    "/Users/ronakkolhe/Documents/Carrex_dotNet_Project/CareerX_dotnet.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DELL\\source\\repos\\CareerX_dotnet\\CareerX_dotnet.csproj",
+        "projectUniqueName": "/Users/ronakkolhe/Documents/Carrex_dotNet_Project/CareerX_dotnet.csproj",
         "projectName": "CareerX_dotnet",
-        "projectPath": "C:\\Users\\DELL\\source\\repos\\CareerX_dotnet\\CareerX_dotnet.csproj",
-        "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DELL\\source\\repos\\CareerX_dotnet\\obj\\",
+        "projectPath": "/Users/ronakkolhe/Documents/Carrex_dotNet_Project/CareerX_dotnet.csproj",
+        "packagesPath": "/Users/ronakkolhe/.nuget/packages/",
+        "outputPath": "/Users/ronakkolhe/Documents/Carrex_dotNet_Project/obj/",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\DELL\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+          "/Users/ronakkolhe/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -43,13 +37,16 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.300"
+        }
       },
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
           "dependencies": {
+            "Google.GenAI": {
+              "target": "Package",
+              "version": "[0.9.0, )"
+            },
             "Microsoft.Data.SqlClient": {
               "target": "Package",
               "version": "[6.1.3, )"
@@ -96,7 +93,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/8.0.416/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
