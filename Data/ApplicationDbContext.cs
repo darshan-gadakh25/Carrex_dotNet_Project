@@ -12,7 +12,7 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Users> Users { get; set; }
     public DbSet<StudentProfile> StudentProfiles { get; set; }
-
+public DbSet<AssessmentSession> AssessmentSessions { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

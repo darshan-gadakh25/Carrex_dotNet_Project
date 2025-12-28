@@ -1,141 +1,83 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
 using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Net.Http.Json;
+using CareerX_dotnet.Model;
 
-namespace Carrex_dotNet_Project.Utils
-{
-    public sealed record StudentProfile(
-        string Name,
-        string[] Skills,
-        string Interests
-    );
-
-    public sealed class GeminiAssessment
+public class GeminiAssessmentService
     {
-        [JsonPropertyName("recommendedCareer")]
-        public string RecommendedCareer { get; set; } = string.Empty;
-
-        [JsonPropertyName("confidenceScore")]
-        public double? ConfidenceScore { get; set; }
-
-        [JsonPropertyName("suggestedRoadmap")]
-        public List<string> SuggestedRoadmap { get; set; } = new();
-
-        public string RawResponse { get; set; } = string.Empty;
-    }
-
-    public interface IGeminiAssessmentService
-    {
-        Task<GeminiAssessment> GenerateAsync(StudentProfile profile, CancellationToken ct = default);
-    }
-
-    public sealed class GeminiAssessmentService : IGeminiAssessmentService
-    {
-private const string Model = "gemini-2.5-flash";
-        private readonly GeminiClient _client;
-
-        public GeminiAssessmentService(IConfiguration configuration)
-        {
-            var apiKey = configuration["Gemini:ApiKey"] ?? Environment.GetEnvironmentVariable("GEMINI_API_KEY");
-            if (string.IsNullOrWhiteSpace(apiKey))
-                throw new InvalidOperationException("Gemini API key missing. Set 'Gemini:ApiKey' in appsettings.json.");
-            
-            _client = new GeminiClient(apiKey);
-        }
-
-        public async Task<GeminiAssessment> GenerateAsync(StudentProfile profile, CancellationToken ct = default)
-        {
-            var prompt = $@"
-                The following is a student profile: {JsonSerializer.Serialize(profile)}.
-                Provide a career assessment strictly in valid JSON format. 
-                Use these keys: 'recommendedCareer', 'confidenceScore', 'suggestedRoadmap'.
-                Do not include markdown backticks like ```json.";
-
-            var result = await _client.GenerateContentAsync(Model, prompt, ct);
-            var rawText = result.Text ?? "{}";
-
-            // Clean AI formatting (removes ```json ... ```)
-            if (rawText.Contains("```"))
-            {
-                rawText = rawText.Replace("```json", "").Replace("```", "").Trim();
-            }
-
-            try
-            {
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var parsed = JsonSerializer.Deserialize<GeminiAssessment>(rawText, options);
-                if (parsed is not null)
-                {
-                    parsed.RawResponse = rawText;
-                    return parsed;
-                }
-            }
-            catch (JsonException) { /* Fallback to empty object with raw text */ }
-
-            return new GeminiAssessment { RawResponse = rawText };
-        }
-    }
-
-    internal sealed class GeminiResponse
-    {
-        public string? Text { get; set; }
-    }
-
-    internal class GeminiClient
-    {
+        // 1. Ensure this is only declared ONCE here
+        private readonly HttpClient _httpClient; 
         private readonly string _apiKey;
-        private readonly HttpClient _httpClient;
+        private const string Model = "gemini-2.5-flash"; 
 
-        public GeminiClient(string apiKey)
+        public GeminiAssessmentService(IConfiguration config)
         {
-            _apiKey = apiKey;
-            _httpClient = new HttpClient();
+            _apiKey = config["Gemini:ApiKey"] ?? throw new Exception("API Key Missing");
+            
+            // 2. Initialize it here
+            _httpClient = new HttpClient(); 
         }
 
-        internal async Task<GeminiResponse> GenerateContentAsync(string model, string prompt, CancellationToken ct)
+        public async Task<List<McqQuestion>> Generate60QuestionsAsync(string profileJson)
         {
-var url = $"https://generativelanguage.googleapis.com/v1/models/{model}:generateContent?key={_apiKey}";
-            var requestBody = new
-            {
-                contents = new[] { new { parts = new[] { new { text = prompt } } } }
+            // Note the 'v1beta' in the URL is required for response_mime_type features
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Model}:generateContent?key={_apiKey}";
+
+           var prompt = $@"
+        Act as an expert Career Counselor. Based on this student profile: {profileJson}
+        Generate exactly 60 MCQ questions. 
+        
+        CRITICAL INSTRUCTIONS:
+        1. Each object MUST have a non-empty 'questionText'.
+        2. Questions 1-20: Logical Reasoning & Aptitude.
+        3. Questions 21-40: Technical (Python, Data Analysis, Programming).
+        4. Questions 41-60: Workplace Personality & Career Interests.
+        5. Provide 4 distinct options and a correctOptionIndex.
+
+        Return ONLY a JSON array of objects with these keys: 
+        'id', 'questionText', 'options', 'correctOptionIndex', 'category'.";
+
+            var payload = new {
+                contents = new[] { new { parts = new[] { new { text = prompt } } } },
+                generationConfig = new { response_mime_type = "application/json", max_output_tokens = 8192 } 
             };
 
-            var response = await _httpClient.PostAsJsonAsync(url, requestBody, ct);
+            var response = await _httpClient.PostAsJsonAsync(url, payload);
             
             if (!response.IsSuccessStatusCode)
             {
-                var error = await response.Content.ReadAsStringAsync(ct);
-                throw new Exception($"API Error: {error}");
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Gemini API Error: {error}");
             }
 
-            var jsonResponse = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-            
-            // Extracting the text from the nested Google AI response structure
-            var text = jsonResponse.GetProperty("candidates")[0]
-                                   .GetProperty("content")
-                                   .GetProperty("parts")[0]
-                                   .GetProperty("text")
-                                   .GetString();
+            var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+            var rawJson = result.GetProperty("candidates")[0]
+                                .GetProperty("content")
+                                .GetProperty("parts")[0]
+                                .GetProperty("text")
+                                .GetString();
 
-            return new GeminiResponse { Text = text };
+            return JsonSerializer.Deserialize<List<McqQuestion>>(rawJson!, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         }
-    }
 
-    [ApiController]
-    [Route("api/[controller]")]
-    public sealed class CareerAssessmentController : ControllerBase
-    {
-        private readonly IGeminiAssessmentService _service;
-        public CareerAssessmentController(IGeminiAssessmentService service) => _service = service;
-
-        [HttpPost]
-        public async Task<IActionResult> Post([FromBody] StudentProfile profile, CancellationToken ct)
+        public async Task<string> EvaluateResultsAsync(string questionsJson, string answersJson, string profileJson)
         {
-            var assessment = await _service.GenerateAsync(profile, ct);
-            return Ok(assessment);
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Model}:generateContent?key={_apiKey}";
+
+            var prompt = $@"
+                Profile: {profileJson}
+                Test Questions: {questionsJson}
+                User's Answer Indices: {answersJson}
+
+                Analyze the performance and provide a comprehensive Career Assessment Report.
+                Include: 'recommendedCareer', 'skillScore' (0-100), 'strengths', and 'weaknesses'.
+                Return ONLY JSON.";
+
+            var payload = new {
+                contents = new[] { new { parts = new[] { new { text = prompt } } } },
+                generationConfig = new { response_mime_type = "application/json" }
+            };
+
+            var response = await _httpClient.PostAsJsonAsync(url, payload);
+            var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+            return result.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString()!;
         }
     }
-}
